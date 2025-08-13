@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Untitled</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!-- === ここから <body> に貼り付け === -->
+<style>
+  /* ベース */
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Noto Sans JP, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background:#f3f4f6; color:#111827; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 28px; font-weight: 700; text-align: center; color:#1f2937; margin: 0 0 20px; }
+
+  /* トーナメント */
+  .card { background:#fff; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.06); padding: 16px; }
+  .tournament-bracket { display:flex; flex-direction: column; gap: 18px; }
+  .round { display:flex; flex-direction: column; gap:12px; min-width: 240px; }
+  .round-title { font-size: 18px; font-weight: 700; color:#374151; text-align:center; padding:10px; background:#e5e7eb; border-radius: 8px; }
+  .match { position:relative; background:#f8f9fa; border:1px solid #e5e7eb; border-radius: 8px; padding: 10px; transition: transform .2s ease, box-shadow .2s ease; }
+  .match:hover { transform: scale(1.015); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+  .team { display:flex; align-items:center; gap:10px; padding:8px; margin:6px 0; background:#fff; border-radius:6px; cursor:pointer; user-select:none; }
+  .team:hover { background:#f3f4f6; }
+  .team span.score { margin-left:auto; font-variant-numeric: tabular-nums; }
+  .winner { background:#d1fae5 !important; font-weight:700; }
+  .connector { position:absolute; background:#6b7280; width:20px; height:2px; top:50%; right:-20px; display:none; }
+  .v-connector { position:absolute; background:#6b7280; width:2px; right:0; }
+  .spinner { width:18px; height:18px; border:3px solid rgba(0,0,0,.1); border-top-color:#3b82f6; border-radius:50%; animation:spin 1s linear infinite; margin-left:8px; }
+  @keyframes spin { to { transform: rotate(360deg);} }
+
+  /* 優勝枠 */
+  .champion { display:flex; align-items:center; justify-content:center; }
+  .trophy { text-align:center; }
+  .trophy .box { background:#fef3c7; border:2px solid #fde68a; padding:16px; border-radius:10px; }
+  .trophy h2 { color:#b45309; margin:0 0 8px; }
+  .trophy img { display:block; margin:0 auto 8px; border-radius:8px; max-width:100%; }
+
+  /* モーダル */
+  .video-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:1000; justify-content:center; align-items:center; padding:16px; }
+  .video-container { position:relative; width:100%; max-width: 900px; background:#fff; border-radius:10px; padding:14px; }
+  .video-title { font-size:18px; font-weight:700; margin:0 0 10px; }
+  .close-btn { position:absolute; top:-10px; right:-10px; width:34px; height:34px; background:#ef4444; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; cursor:pointer; }
+  .video-placeholder, .video-iframe { width:100%; height:56vw; max-height:480px; border:0; border-radius:8px; background:#f3f4f6; display:flex; align-items:center; justify-content:center; color:#6b7280; }
+
+  /* レスポンシブ：横幅が広いときは横並び */
+  @media (min-width: 900px) {
+    .tournament-bracket { flex-direction: row; justify-content: space-between; overflow-x:auto; }
+    .round { min-height: 100%; width: 23%; }
+    .connector { display:block; }
+    .v-connector { height: 50px; }
+  }
+</style>
+
+<div class="container">
+  <h1>16チーム勝ち上がりトーナメント</h1>
+  <div class="card">
+    <div class="tournament-bracket">
+
+      <!-- 16強戦 -->
+      <div class="round">
+        <div class="round-title">16強戦</div>
+
+        <div class="match" data-video-id="match1">
+          <div class="team" onclick="showVideo('match1', event)">
+            <span>チームA</span><span class="score">2</span><div class="spinner"></div>
+          </div>
+          <div class="team winner" onclick="showVideo('match1', event)">
+            <span>チームB</span><span class="score">3</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match2">
+          <div class="team winner" onclick="showVideo('match2', event)">
+            <span>チームC</span><span class="score">4</span><div class="spinner"></div>
+          </div>
+          <div class="team" onclick="showVideo('match2', event)">
+            <span>チームD</span><span class="score">1</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match3">
+          <div class="team winner" onclick="showVideo('match3', event)">
+            <span>チームE</span><span class="score">5</span><div class="spinner"></div>
+          </div>
+          <div class="team" onclick="showVideo('match3', event)">
+            <span>チームF</span><span class="score">2</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match4">
+          <div class="team" onclick="showVideo('match4', event)">
+            <span>チームG</span><span class="score">2</span><div class="spinner"></div>
+          </div>
+          <div class="team winner" onclick="showVideo('match4', event)">
+            <span>チームH</span><span class="score">3</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match5">
+          <div class="team winner" onclick="showVideo('match5', event)">
+            <span>チームI</span><span class="score">2</span><div class="spinner"></div>
+          </div>
+          <div class="team" onclick="showVideo('match5', event)">
+            <span>チームJ</span><span class="score">0</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match6">
+          <div class="team winner" onclick="showVideo('match6', event)">
+            <span>チームK</span><span class="score">4</span><div class="spinner"></div>
+          </div>
+          <div class="team" onclick="showVideo('match6', event)">
+            <span>チームL</span><span class="score">3</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match7">
+          <div class="team" onclick="showVideo('match7', event)">
+            <span>チームM</span><span class="score">0</span><div class="spinner"></div>
+          </div>
+          <div class="team winner" onclick="showVideo('match7', event)">
+            <span>チームN</span><span class="score">2</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match8">
+          <div class="team winner" onclick="showVideo('match8', event)">
+            <span>チームO</span><span class="score">5</span><div class="spinner"></div>
+          </div>
+          <div class="team" onclick="showVideo('match8', event)">
+            <span>チームP</span><span class="score">3</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+      </div>
+
+      <!-- 準々決勝 -->
+      <div class="round">
+        <div class="round-title">準々決勝</div>
+
+        <div class="match" data-video-id="match9">
+          <div class="team" onclick="showVideo('match9', event)">
+            <span>チームB</span><span class="score">1</span><div class="spinner"></div>
+          </div>
+          <div class="team winner" onclick="showVideo('match9', event)">
+            <span>チームC</span><span class="score">2</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match10">
+          <div class="team winner" onclick="showVideo('match10', event)">
+            <span>チームE</span><span class="score">3</span><div class="spinner"></div>
+          </div>
+          <div class="team" onclick="showVideo('match10', event)">
+            <span>チームH</span><span class="score">1</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match11">
+          <div class="team winner" onclick="showVideo('match11', event)">
+            <span>チームI</span><span class="score">4</span><div class="spinner"></div>
+          </div>
+          <div class="team" onclick="showVideo('match11', event)">
+            <span>チームK</span><span class="score">2</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match12">
+          <div class="team" onclick="showVideo('match12', event)">
+            <span>チームN</span><span class="score">0</span><div class="spinner"></div>
+          </div>
+          <div class="team winner" onclick="showVideo('match12', event)">
+            <span>チームO</span><span class="score">2</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+      </div>
+
+      <!-- 準決勝 -->
+      <div class="round">
+        <div class="round-title">準決勝</div>
+
+        <div class="match" data-video-id="match13">
+          <div class="team winner" onclick="showVideo('match13', event)">
+            <span>チームC</span><span class="score">3</span><div class="spinner"></div>
+          </div>
+          <div class="team" onclick="showVideo('match13', event)">
+            <span>チームE</span><span class="score">1</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+
+        <div class="match" data-video-id="match14">
+          <div class="team" onclick="showVideo('match14', event)">
+            <span>チームI</span><span class="score">0</span><div class="spinner"></div>
+          </div>
+          <div class="team winner" onclick="showVideo('match14', event)">
+            <span>チームO</span><span class="score">1</span><div class="spinner"></div>
+          </div>
+          <div class="connector"></div>
+        </div>
+      </div>
+
+      <!-- 決勝 -->
+      <div class="round">
+        <div class="round-title">決勝</div>
+
+        <div class="match" data-video-id="match15">
+          <div class="team winner" onclick="showVideo('match15', event)">
+            <span>チームC</span><span class="score">4</span><div class="spinner"></div>
+          </div>
+          <div class="team" onclick="showVideo('match15', event)">
+            <span>チームO</span><span class="score">2</span><div class="spinner"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 優勝 -->
+      <div class="round champion">
+        <div class="trophy">
+          <h2 class="round-title" style="background:#fff">優勝チーム</h2>
+          <div class="box">
+            <img src="https://placehold.co/200" alt="優勝トロフィー">
+            <div style="font-size:18px; font-weight:700;">チームC</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 動画モーダル -->
+<div class="video-modal" id="videoModal">
+  <div class="video-container">
+    <div class="close-btn" onclick="closeModal()">×</div>
+    <div class="video-title" id="videoTitle">対戦動画</div>
+    <div id="videoPlaceholder" class="video-placeholder">動画を読み込んでいます…</div>
+  </div>
+</div>
+
+<script>
+  /* 各試合の動画URL（YouTubeなど）を設定 */
+  const videoLinks = {
+    match1: 'https://www.youtube.com/embed/VIDEO_ID_1',
+    match2: 'https://www.youtube.com/embed/VIDEO_ID_2',
+    match3: 'https://www.youtube.com/embed/VIDEO_ID_3',
+    match4: 'https://www.youtube.com/embed/VIDEO_ID_4',
+    match5: 'https://www.youtube.com/embed/VIDEO_ID_5',
+    match6: 'https://www.youtube.com/embed/VIDEO_ID_6',
+    match7: 'https://www.youtube.com/embed/VIDEO_ID_7',
+    match8: 'https://www.youtube.com/embed/VIDEO_ID_8',
+    match9: 'https://www.youtube.com/embed/VIDEO_ID_9',
+    match10: 'https://www.youtube.com/embed/VIDEO_ID_10',
+    match11: 'https://www.youtube.com/embed/VIDEO_ID_11',
+    match12: 'https://www.youtube.com/embed/VIDEO_ID_12',
+    match13: 'https://www.youtube.com/embed/VIDEO_ID_13',
+    match14: 'https://www.youtube.com/embed/VIDEO_ID_14',
+    match15: 'https://www.youtube.com/embed/VIDEO_ID_15'
+  };
+
+  function showVideo(matchId, event) {
+    if (event) event.stopPropagation();
+    const modal = document.getElementById('videoModal');
+    const videoPlaceholder = document.getElementById('videoPlaceholder');
+    const videoTitle = document.getElementById('videoTitle');
+
+    // 対戦カード名を取得（最初の2つのチーム名）
+    const matchEl = document.querySelector(`.match[data-video-id="${matchId}"]`);
+    const names = Array.from(matchEl.querySelectorAll('.team span:first-child')).map(s=>s.textContent);
+    videoTitle.textContent = names.length >= 2 ? `${names[0]} vs ${names[1]}` : '対戦動画';
+
+    // iframeを挿入
+    const src = videoLinks[matchId] || '';
+    videoPlaceholder.innerHTML = src
+      ? `<iframe class="video-iframe" src="${src}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+      : `<div class="video-placeholder">動画リンクが未設定です</div>`;
+
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('videoModal');
+    modal.style.display = 'none';
+    document.getElementById('videoPlaceholder').innerHTML =
+      `<div class="video-placeholder">動画を読み込んでいます…</div>`;
+  }
+
+  // モーダル外クリックで閉じる
+  window.addEventListener('click', function(e){
+    const modal = document.getElementById('videoModal');
+    if (e.target === modal) closeModal();
+  });
+</script>
+<!-- === ここまでを貼り付け === -->
+<!-- partial -->
+  <script  src="./script.js"></script>
+
+</body>
+</html>
